@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('page-name', __('School Configuration'))
+@section('page-name', __('School Configurations'))
 
 @section('content')
     <div class="card">
