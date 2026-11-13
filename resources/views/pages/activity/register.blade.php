@@ -44,22 +44,22 @@
     </style>
 @endsection
 
-@section('content') 
+@section('content')
     <script>
+
        function upload_check()
         {
             var upl = document.getElementById("glb");
-            var max = 30*1024*1024; // 40MB
+            var max = 30 * 1024 * 1024; // 40MB
 
             var alert = document.getElementById("alertaGLB");
             if (alert !== null) {
                 alert.remove();
             }
-            
-            if(upl.files[0].size > max)
-            {
+
+            if (upl.files[0].size > max) {
                 const div = document.createElement("div");
-                
+
                 upl.parentNode.insertBefore(div, upl.nextSibling);
 
                 div.id = "alertaGLB";
@@ -69,15 +69,14 @@
                 div.appendChild(ul);
 
                 const li = document.createElement("li");
-                li.innerHTML = "Tamanho máximo excedido (~"+ Math.round(upl.files[0].size/1024/1024) + "MB > 30MB)";
+                li.innerHTML = "Tamanho máximo excedido (~" + Math.round(upl.files[0].size / 1024 / 1024) + "MB > 30MB)";
                 ul.appendChild(li);
 
                 upl.value = "";
-            } 
+            }
         };
 
         function HabilitarDesabilitar3D() {
-            
             let campoAtividade = document.querySelector('[name="activityType"]');
             let tipoAtividade = campoAtividade ? campoAtividade.value : null;
 
@@ -100,20 +99,20 @@
         }
 
          function HabilitarDesabilitarImagemMarcador() {
-            var alt = document.getElementById("alterarMarcador");
+             var alt = document.getElementById("alterarMarcador");
 
-            document.getElementById("marcador").disabled = !alt.checked;
-            document.getElementById("marcador").required = alt.checked;
-/*
-            if (!alt.checked) {
-                var upl = document.getElementById("marcador");
-                upl.value = "";
-            }
-                */
+             document.getElementById("marcador").disabled = !alt.checked;
+             document.getElementById("marcador").required = alt.checked;
+             /*
+             if (!alt.checked) {
+                 var upl = document.getElementById("marcador");
+                 upl.value = "";
+             }
+             */
          }
 
          function habilitarBotoesEscolhaDeCena() {
-            
+
          }
     </script>
 
@@ -130,7 +129,7 @@
             @endif
             <form method="POST" action="{{ route('activity.store') }}" enctype="multipart/form-data" files="true" onsubmit="desativarBotao(this)" autocomplete="off">
 
-                
+
                 <h3>{{ __('Activity') }}</h3>
                 @csrf
                 <input name="id" type="hidden" value="{{$id}}"/>
@@ -149,25 +148,28 @@
                     <label for="">{{ __('Content') }}*</label>
                     <select class="form-control" name="content_id" aria-label="">
                         @foreach ($contents as $item)
-                            <option value="{{ $item->id }}" data-check="{{ $item->is_jogo }}" 
+                            <option value="{{ $item->id }}" data-check="{{ $item->is_jogo }}"
                             @if ($item->id === ($content ?? $content->first()->id)) selected="selected" @endif>{{ $item->total_name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <!-------SELECIONAR TIPO DE ATIVIDADE-------->
-                
 
-                
+
+
 
                 <div class="form-group">
                     @if (session('type') == 'teacher')
                     <label for="selectActivityType">{{ __('Select the type of activity') }}*</label>
-                    <select class="form-control" id="selectActivityType" name="activityType" aria-label="">             
+                    <select class="form-control" id="selectActivityType" name="activityType" aria-label="">
                         <option value="Modelo3D" @if($mural_id === 'modelo3D') selected @endif>{{ __('3D Model') }}</option>
+                        <option value="Mapa">{{ __('Map') }}</option>
                         <option value="Cena" @if($mural_id != 'modelo3D') selected @endif>{{ __('Scene') }}</option>
+
                     </select>
+                    @endif
                 </div>
-                @endif
+
 
                 @if (session('type') == 'developer')
                 <input type="hidden" id="selectActivityType" name="activityType" value="Modelo3D"/>
@@ -175,19 +177,19 @@
 
                 <!-------------ENVIAR MODELO3D--------------->
                 <div class="form-group" id="3DmodelOption"  @if($mural_id != 'modelo3D')  style="display: none" @endif >
-                        @if ($acao == 'edit'  && $mural_id === 'modelo3D' ) 
+                        @if ($acao == 'edit'  && $mural_id === 'modelo3D' )
                             <input type="checkbox" id="alterar3D" name="alterar3D" value="S" onclick="HabilitarDesabilitar3D()"/>
                         @endif
-                        
+
                         <label for="alterar3D">{{ __('3D Model') }} (GLB ou GLTF->ZIP)*</label>
                         <span class="alert-danger">{{ __('Max size: :size', ['size' => '30MB']) }}</span>
-                        <input type="file" @if($acao === 'insert') required @endif style="border:none" class="form-control" name="glb"
+                        <input type="file" @if($acao === 'insert') @endif style="border:none" class="form-control" name="glb"
                             id="glb" accept=".glb, .zip" onchange="upload_check()" @if($acao === 'edit' && $mural_id == "modelo3D") disabled  @endif/>
                 </div>
 
                 <!------------SELECIONAR MURAL--------------->
                 <div class="form-group" id="panelOption"  @if($mural_id === 'modelo3D')  style="display: none" @endif>
-                        @if ($acao == 'edit' && $mural_id != 'modelo3D' ) 
+                        @if ($acao == 'edit' && $mural_id != 'modelo3D' )
                             <input type="checkbox" id="alterarPainel" name="alterarPainel" value="S" onclick="HabilitarDesabilitar3D()"/>
                         @endif
 
@@ -196,14 +198,14 @@
                             @if ($acao === 'edit' && $mural_id != "modelo3D") value = {{ $mural_id }} @endif>
                             @foreach ($murais as $mural)
                                 <option value="{{$mural->id}}" @if ($acao == "edit" && $mural->id == $mural_id) selected @endif>{{$mural->name}}</option>
-                            @endforeach             
+                            @endforeach
                         </select>
                 </div>
 
                 <!----------------MARCADOR----------------->
-                <div class="form-group">
+                <div class="form-group" id="selectMarcador">
                         <div class="grupo-marcador">
-                            @if ($acao == 'edit') 
+                            @if ($acao == 'edit')
                                 <input type="checkbox" id="alterarMarcador" name="alterarMarcador" value="S" onclick="HabilitarDesabilitarImagemMarcador()"/>
                             @endif
                             <label for="alterarMarcador">{{ __('Marker') }} (PNG, JPEG ou JPG)*</label>
@@ -212,7 +214,7 @@
                                 <path fill-rule="evenodd" d="M4.475 5.458c-.284 0-.514-.237-.47-.517C4.28 3.24 5.576 2 7.825 2c2.25 0 3.767 1.36 3.767 3.215 0 1.344-.665 2.288-1.79 2.973-1.1.659-1.414 1.118-1.414 2.01v.03a.5.5 0 0 1-.5.5h-.77a.5.5 0 0 1-.5-.495l-.003-.2c-.043-1.221.477-2.001 1.645-2.712 1.03-.632 1.397-1.135 1.397-2.028 0-.979-.758-1.698-1.926-1.698-1.009 0-1.71.529-1.938 1.402-.066.254-.278.461-.54.461h-.777ZM7.496 14c.622 0 1.095-.474 1.095-1.09 0-.618-.473-1.092-1.095-1.092-.606 0-1.087.474-1.087 1.091S6.89 14 7.496 14"/>
                                 </svg>
                             </button>
-                            <input type="file" @if($acao === 'insert') required @endif style="border:none" class="form-control" name="marcador"
+                            <input type="file" @if($acao === 'insert') @endif style="border:none" class="form-control" name="marcador"
                             id="marcador" accept=".png, .jpeg, .jpg"  @if($acao === 'edit') disabled @endif/>
                         </div>
                 </div>
@@ -224,7 +226,7 @@
                         <div class="modal-content" >
                             <div class="modal-body">
                                 <h3>{{ __('Marker guidelnes') }}</h3>
-                                <p>{{ __('For better detection by the system, it is recommended to use images/photos that contain details, and that do not have symmetrical elements, as these factors make it difficult to correctly identify the markers. If it is necessary to use markers that contain geometric shapes, for example, it is recommended to capture more details of the book page, as in the example below:') }}</p> 
+                                <p>{{ __('For better detection by the system, it is recommended to use images/photos that contain details, and that do not have symmetrical elements, as these factors make it difficult to correctly identify the markers. If it is necessary to use markers that contain geometric shapes, for example, it is recommended to capture more details of the book page, as in the example below:') }}</p>
                                 <img src="/images/marcador_editado.png" alt="" style="max-width: 100%">
                             </div>
                             <div class="modal-footer">
@@ -241,7 +243,7 @@
                             <input type="text" name="pista_customizada" id="pista_customizada" class="form-control" placeholder="{{ __('Leave it empty to not add a custom hint') }}" value=@if(!empty($hint)) "{{ $hint }}" @endif>
                         </div>
                     </div>
-                    
+
                     <!-----------------SUBMIT------------------>
                     <div class="form-group mt-4" onsubmit="desativarBotao(this)">
                         <button type="submit" id="btnSalvar" class="btn btn-success">
@@ -259,6 +261,7 @@
                 selectContent: document.querySelector('select[name="content_id"]'),
                 model3D: document.getElementById("3DmodelOption"),
                 panelOption: document.getElementById("panelOption"),
+                selectMarcador: document.getElementById("selectMarcador"),
                 hint: document.getElementById('hint')
             };
 
@@ -267,22 +270,23 @@
             }
 
             const atualizarInterface = () => {
-                const isModelo3D = el.selectActivity.value === "Modelo3D";
+                const tipoAtividade = el.selectActivity.value;
+                const isModelo3D = tipoAtividade === "Modelo3D";
+                const isMapa = tipoAtividade === "Mapa";
+                const isCena = tipoAtividade === "Cena";
                 const contentType = getContentType();
 
-                if (isModelo3D) {
-                    el.model3D.style.display = "block";
-                    el.panelOption.style.display = "none";
+                el.model3D.style.display = isModelo3D ? "block" : "none";
+                el.panelOption.style.display = isCena ? "block" : "none";
+                el.selectMarcador.style.display = isMapa ? "none" : "block";
 
+                if (isModelo3D) {
                     if (contentType > 0)
                         $(el.hint).collapse('show');
-                    else 
+                    else
                         $(el.hint).collapse('hide');
-                    
-                } else {
-                    el.model3D.style.display = "none";
-                    el.panelOption.style.display = "block";
 
+                } else {
                     $(el.hint).collapse('hide');
                 }
             };
@@ -292,7 +296,7 @@
 
             atualizarInterface();
         });
-        
+
         function desativarBotao(form) {
             const botao = form.querySelector("#btnSalvar");
             botao.disabled = true;

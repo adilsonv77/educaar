@@ -57,7 +57,7 @@ class QuestionController extends Controller
                 ->where('question_id', $question->id)
                 ->distinct('user_id')
                 ->count('user_id');
-       
+
         }
 
 
@@ -96,7 +96,7 @@ class QuestionController extends Controller
         // $activities = DB::table("activities")
         //     ->select('activities.*')
         //     ->join("contents", "activities.content_id", "=", "content_id")
-        //     ->where('user_id', Auth::user()->id) 
+        //     ->where('user_id', Auth::user()->id)
         //     ->distinct()
         //     ->get();
         // <!-- <div class="col-md-6 col-sm-12">
@@ -139,7 +139,9 @@ class QuestionController extends Controller
 
         $data = $request->all();
         $id = session()->get('activity_id');
-    
+
+        $orderIndex = Question::where('activity_id', $id)->count();
+
         $validator = Validator::make($request->all(), [
             'question' => 'required',
             'A' => 'required',
@@ -151,6 +153,8 @@ class QuestionController extends Controller
         if ($validator->fails()) {
             return redirect()->back()->withInput()->withErrors($validator);
         }
+
+        $data['order_position'] = $orderIndex + 1;
 
         if ($data['acao'] == 'insert') {
             Question::create($data);
@@ -185,7 +189,7 @@ class QuestionController extends Controller
         //  $activities = DB::table("activities")
         //  ->select('activities.*')
         //  ->join("contents", "activities.content_id", "=", "content_id")
-        //  ->where('user_id', Auth::user()->id) 
+        //  ->where('user_id', Auth::user()->id)
         //  ->distinct()
         //  ->get();
         $params = [
@@ -235,7 +239,7 @@ class QuestionController extends Controller
         StudentAnswer::where('question_id', $id)->delete();
         $question = Question::find($id);
         ArProgress::where('content_id', $question->activity->content_id)->delete();
-        
+
         return redirect()->back()->with('success', 'Respostas excluídas com sucesso.');
     }
 
@@ -321,5 +325,10 @@ class QuestionController extends Controller
         }
 
         return view('pages.activity.listStudents', compact('results', 'activity', 'type'));
+    }
+
+    function update(Request $request, Question $question)
+    {
+        $question->update($request->all());
     }
 }

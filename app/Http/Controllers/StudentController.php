@@ -29,7 +29,7 @@ class StudentController extends Controller
 
     /**
      * Página de home da aplicação... mostra todos os conteúdos do aluno.
-     * 
+     *
      */
     public function indexContentStudent(Request $request)
     {
@@ -38,13 +38,13 @@ class StudentController extends Controller
         }
 
         $id = session()->get("disciplina");
-        $userId = Auth::id(); 
+        $userId = Auth::id();
 
         if (Auth::user()->type != session('type')) {
             $conteudosPadrao = ContentDAO::buscarConteudosDeveloper($userId)
                 ->where('disciplinas.id', '=', $id)
                 ->where('contents.fechado', '=', 1)
-                ->where('contents.is_jogo', '=', 0) 
+                ->where('contents.is_jogo', '=', 0)
                 ->select('contents.name', 'contents.id', 'contents.fechado', 'contents.is_jogo')
                 ->get();
         } else {
@@ -65,7 +65,7 @@ class StudentController extends Controller
                     ['t.ano_id', '=', $anoAtual->id],
                     ['c.disciplina_id', '=', $id],
                     ['c.fechado', '=', 1],
-                    ['c.is_jogo', '=', 0] 
+                    ['c.is_jogo', '=', 0]
                 ])
                 ->distinct()
                 ->get();
@@ -75,14 +75,14 @@ class StudentController extends Controller
             ->where('aluno_id', $userId)
             ->pluck('turma_id');
 
-        $salas = Sala::with('jogo.content') 
-            ->whereIn('turma_id', $turmasIds) 
-            ->where('aberta', true) 
-            ->whereNull('started_at')        
+        $salas = Sala::with('jogo.content')
+            ->whereIn('turma_id', $turmasIds)
+            ->where('aberta', true)
+            ->whereNull('started_at')
             ->get();
 
         $conteudosJogo = $salas->pluck('jogo.content')
-            ->filter()       
+            ->filter()
             ->values();
 
         $conteudos = $conteudosPadrao->concat($conteudosJogo)->unique('id')->values();
@@ -90,7 +90,7 @@ class StudentController extends Controller
 
         $conteudosRespondidos = [];
         foreach ($conteudos as $conteudo) {
-            
+
             $respondidas = DB::table('student_answers as sa')
                 ->join('questions as q', 'sa.question_id', '=', 'q.id')
                 ->join('activities as a', 'q.activity_id', '=', 'a.id')
@@ -107,7 +107,7 @@ class StudentController extends Controller
             if ($totalQuestoes > 0) {
                 $conteudosRespondidos[$conteudo->id] = ($respondidas === $totalQuestoes);
             } else {
-                $conteudosRespondidos[$conteudo->id] = false; 
+                $conteudosRespondidos[$conteudo->id] = false;
             }
         }
 
@@ -160,7 +160,7 @@ class StudentController extends Controller
         $buttons = [];
 
         foreach ($activities as $activity) {
-            // verificar quais atividades já foram respondidas  
+            // verificar quais atividades já foram respondidas
             if ($dataCorte == null) {
                 $dataCorte = StudentAppDAO::buscarDataCorte($activity->id, Auth::user()->id, $anoAtual->id)->first();
 
@@ -176,7 +176,7 @@ class StudentController extends Controller
             $activity->bloquearPorData = $bloquearPorData;
             if ($bloquearPorData == 0) {
                 // uma questao respondida ou nao jah diz tudo da atividade
-                $respondida = StudentAppDAO::verificaAtividadeRespondida($activity->id, Auth::user()->id, 
+                $respondida = StudentAppDAO::verificaAtividadeRespondida($activity->id, Auth::user()->id,
                     $content->is_jogo);
 
                 $activity->respondido = $respondida ? 1 : 0;
@@ -218,10 +218,15 @@ class StudentController extends Controller
                 ]
             );
         }
-    
+
         $disciplina = session()->get("disciplina");
         $rota = route("student.conteudos") . "?id=" . $disciplina;
-        return view('student.ar', compact('activities', 'rota','murais','panels','buttons', 'content', 'progress', 'turmaAluno', 'isJogo'));
+        if ($activity->tipo !== 'mapa') {
+            return view('student.ar', compact('activities', 'rota', 'murais', 'panels', 'buttons', 'content', 'progress', 'turmaAluno', 'isJogo'));
+        }
+        else {
+            return view('student.locar', compact('activity'));
+        }
     }
 
     public function atualizarProgressoConteudoOrdenado(Request $request){
@@ -289,7 +294,7 @@ class StudentController extends Controller
 
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json([
-                'success' => true, 
+                'success' => true,
                 'message' => 'Avatar atualizado com sucesso!'
             ]);
         }

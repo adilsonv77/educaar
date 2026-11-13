@@ -20,10 +20,15 @@ class CreateQuestionsTable extends Migration
             $table->string('b', 50)->nullable();
             $table->string('c', 50)->nullable();
             $table->string('d', 50)->nullable();
+            $table->float('lat')->nullable();
             // $table->string('e')->nullable();
             $table->unsignedBigInteger('activity_id')->nullable();
+            $table->unsignedBigInteger('modelo_3d_id')->nullable();
             $table->foreign('activity_id')->references('id')->on('activities')->onDelete('cascade');
+            $table->foreign('modelo_3d_id')->references('id')->on('modelos_3d')->onDelete('cascade');
             $table->string('answer', 1)->nullable();
+            $table->float('lon')->nullable();
+            $table->integer('order_position')->nullable();
             $table->timestamps();
         });
     }

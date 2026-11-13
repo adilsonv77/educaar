@@ -42,7 +42,7 @@ $pageName = __('Activities');
     </div>
 
 
-        
+
 </form>
 <br>
 <style>
@@ -68,10 +68,11 @@ $pageName = __('Activities');
             <thead>
                 <tr style="text-align: center;">
                     <th style="text-align: left;">{{ __('Name') }}</th>
+                    <th>{{ __('Type') }}</th>
                     <th>{{ __('Marker') }}</th>
                     <th>{{ __('View') }}</th>
                     @if (session('type') == 'teacher')<th>{{ __('Results') }}</th>@endif
-                   
+
                     <th>{{ __('Questions') }}</th>
                     <th>{{ __('Clone') }}</th>
                     <th>{{ __('Edit') }}</th>
@@ -82,15 +83,19 @@ $pageName = __('Activities');
                 @foreach ($activities as $item)
                 <tr style="text-align: center;">
                     <td style="width: 60%;text-align: left;">{{ $item->name }}</td>
+                    <td style="width: 60%;text-align: center;">{{ $item->tipo }}</td>
                     <td style="width: 25%;">
 
-                        <img src="{{ asset('/marcadores/'.$item->marcador.'?v=' . random_int(0,10000)) }}" width="200" height="200">
+                        @if ($item->marcador !== null)<img src="{{ asset('/marcadores/'.$item->marcador.'?v=' . random_int(0,10000)) }}" width="200" height="200">@endif
                     </td>
+
+
                     <td style="width: 10%;">
-                        <a href="/activity/{{ $item->id }}" class="btn btn-primary" title="{{ __('View') }}">
+                        <a @if ($item->tipo !== "Mapa") href="/activity/{{ $item->id }}" @else href="/activity/map/{{ $item->id }}" @endif class="btn btn-primary" title="{{ __('View') }}">
                             <i class="bi bi-eye-fill h2" style="color : #ffffff;"></i>
                         </a>
                     </td>
+
 
                     <td style="width: 10%;">
                         <form action="{{ route('activity.results', $item->id) }}">
@@ -104,8 +109,8 @@ $pageName = __('Activities');
                     </td>
 
 
-                    
-                    
+
+
 
 
 

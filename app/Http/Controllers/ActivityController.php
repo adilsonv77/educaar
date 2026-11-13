@@ -43,7 +43,7 @@ class ActivityController extends Controller
         $anoletivoAtual = AnoLetivo::where('school_id', Auth::user()->school_id)
             ->where('bool_atual', 1)->first();
         $anoletivo_id = $anoletivoAtual->id;
-        
+
         $nomesConteudo = ActivityDAO::buscarActivitiesDoProf(Auth::user()->id, $anoletivo_id)
             ->select('contents.name AS nome_conteudo')
             ->distinct()
@@ -78,6 +78,8 @@ class ActivityController extends Controller
      */
     public function create()
     {
+
+
         if (session('type') !== 'teacher') {
             return redirect('/');
         }
@@ -110,6 +112,7 @@ class ActivityController extends Controller
             'titulo' => $titulo,
             'acao' => $acao,
             'name' => '',
+            'tipo' => '',
             'id' => 0,
             'contents' => $contents,
             'content' => $content,
@@ -152,9 +155,13 @@ class ActivityController extends Controller
         unset($data['panelId']);
         unset($data['mural_id']);
 
-        //Verifica se é cadastro de glb ou de painel para poder tratar cada cadastro de forma diferente 
+        $data['tipo'] = $tipoAtividade;
+
+        //Verifica se é cadastro de glb ou de painel para poder tratar cada cadastro de forma diferente
         $usarPainel = false;
-        
+
+
+
         if ($tipoAtividade == "Cena") {
             unset($data['glb']);
             $usarPainel = true;
@@ -162,16 +169,23 @@ class ActivityController extends Controller
             $data['scene'] = null;
         }
 
-        $validator = Validator::make($request->all(), [
-            'name' => 'required|max:100',
-            'glb' => [Rule::requiredIf($request['acao'] == 'insert' && !$usarPainel), 'extensao_invalida:glb,zip', 'max:30720000', 'mimetypes:model/gltf-binary,application/zip,application/x-zip-compressed,application/octet-stream',],
-            'marcador' => [Rule::requiredIf($request['acao'] == 'insert'), 'extensao_invalida:png,jpeg,jpg', 'mimetypes:image/png,image/jpeg'],
-            'pista_customizada' => 'max:255' 
-        ],
-        [
-            'glb.mimetypes'      => 'O arquivo deve ser um .glb ou .zip válido.',
-            'marcador.mimetypes' => 'O marcador deve ser uma imagem PNG ou JPEG válida.',
-        ]);
+        if ($tipoAtividade !== "Mapa") {
+            $validator = Validator::make($request->all(), [
+                'name' => 'required|max:100',
+                'glb' => [Rule::requiredIf($request['acao'] == 'insert' && !$usarPainel), 'extensao_invalida:glb,zip', 'max:30720000', 'mimetypes:model/gltf-binary,application/zip,application/x-zip-compressed,application/octet-stream',],
+                'marcador' => [Rule::requiredIf($request['acao'] == 'insert'), 'extensao_invalida:png,jpeg,jpg', 'mimetypes:image/png,image/jpeg'],
+                'pista_customizada' => 'max:255'
+            ],
+            [
+                'glb.mimetypes' => 'O arquivo deve ser um .glb ou .zip válido.',
+                'marcador.mimetypes' => 'O marcador deve ser uma imagem PNG ou JPEG válida.',
+            ]);
+        }
+        else {
+            $validator = Validator::make($request->all(), [
+                'name' => 'required|max:100',
+            ]);
+        }
 
         if ($validator->fails()) {
             return redirect()->back()->withInput()->withErrors($validator);
@@ -223,7 +237,7 @@ class ActivityController extends Controller
                     $data['glb'] = $filename . "/" . $achou;
 
                 } else {
-                    
+
                     return redirect()->back()->withErrors(['msg' => 'Problemas ao descompactar o ZIP.']);
                 }
             } else {
@@ -245,29 +259,31 @@ class ActivityController extends Controller
             //Insere
             $data['professor_id'] = Auth::user()->id;
             $data['mural_id'] = $data['scene'];
-            
+
             $content = Content::find($data['content_id']);
-            
+
             $data['hint'] = $request->pista_customizada;
             $activity = Activity::create($data);
 
-            $data['marcador'] = $activity->id . '.' . $request->marcador->getClientOriginalExtension();
-            $public_path = public_path('marcadores');
-            rename($public_path . '/' . $imgFile, $public_path . '/' . $data['marcador']);
+            if ($tipoAtividade !== "Mapa") {
+                $data['marcador'] = $activity->id . '.' . $request->marcador->getClientOriginalExtension();
+                $public_path = public_path('marcadores');
+                rename($public_path . '/' . $imgFile, $public_path . '/' . $data['marcador']);
 
-            $public_path = public_path('modelos3d');
+                $public_path = public_path('modelos3d');
 
-            if ($zipdir === "" && !$usarPainel) {
-                //Se for um arquivo .zip e for para usar o glb
-                $data['glb'] = $activity->id . '.' . $request->glb->getClientOriginalExtension();
-                rename($public_path . '/' . $glbFile, $public_path . '/' . $data['glb']);
-            } else if (!$usarPainel) {
-                //Se for um arquivo glb e é para usar o glb
-                $data['glb'] = $activity->id . "/" . $achou;
-                rename($public_path . '/' . $zipdir, $public_path . '/' . $activity->id);
-            } else {
-                //Se não for para usar um glb, e usar um painel
-                $data['mural_id'] = $data['scene'];
+                if ($zipdir === "" && !$usarPainel) {
+                    //Se for um arquivo .zip e for para usar o glb
+                    $data['glb'] = $activity->id . '.' . $request->glb->getClientOriginalExtension();
+                    rename($public_path . '/' . $glbFile, $public_path . '/' . $data['glb']);
+                } else if (!$usarPainel) {
+                    //Se for um arquivo glb e é para usar o glb
+                    $data['glb'] = $activity->id . "/" . $achou;
+                    rename($public_path . '/' . $zipdir, $public_path . '/' . $activity->id);
+                } else {
+                    //Se não for para usar um glb, e usar um painel
+                    $data['mural_id'] = $data['scene'];
+                }
             }
             $activity->update($data);
         } else if (!$usarPainel) {
@@ -333,7 +349,8 @@ class ActivityController extends Controller
 
         $params = [
             'activity' => $activity->glb,
-            'name' => $activity->name
+            'name' => $activity->name,
+            'tipo' => $activity->tipo,
         ];
 
         return view('pages.activity.showcontent', $params);
@@ -382,6 +399,7 @@ class ActivityController extends Controller
             'acao' => $acao,
             'id' => $activity->id,
             'name' => $activity->name,
+            'tipo' => $activity->tipo,
             'contents' => $contents,
             'content' => $activity->content_id,
             'mural_id' => $activity->mural_id,
@@ -439,44 +457,49 @@ class ActivityController extends Controller
         // Clonar a atividade
         $clonedActivity = $activity->replicate();
         $clonedActivity->name = $activity->name . ' (Cópia)';
+        $clonedActivity->tipo = $activity->tipo;
         $clonedActivity->created_at = now();
         $clonedActivity->updated_at = now();
         $clonedActivity->save(); // Salva para gerar o ID
 
-        // === Clonagem do marcador ===
-        $novoNomeImagem = $clonedActivity->id . '.' . pathinfo($activity->marcador, PATHINFO_EXTENSION);
-        $caminhoImagemAntigo = public_path('marcadores/' . $activity->marcador);
-        $caminhoImagemNovo = public_path('marcadores/' . $novoNomeImagem);
+        if ($activity->marcador !== null) {
+            // === Clonagem do marcador ===
+            $novoNomeImagem = $clonedActivity->id . '.' . pathinfo($activity->marcador, PATHINFO_EXTENSION);
+            $caminhoImagemAntigo = public_path('marcadores/' . $activity->marcador);
+            $caminhoImagemNovo = public_path('marcadores/' . $novoNomeImagem);
 
-        if (File::exists($caminhoImagemAntigo)) {
-            File::copy($caminhoImagemAntigo, $caminhoImagemNovo);
-            $clonedActivity->marcador = $novoNomeImagem;
+            if (File::exists($caminhoImagemAntigo)) {
+                File::copy($caminhoImagemAntigo, $caminhoImagemNovo);
+                $clonedActivity->marcador = $novoNomeImagem;
+            }
         }
 
-        // === Clonagem do modelo 3D ===
-        $publicModelosPath = public_path('modelos3d');
+        if ($activity->glb !== null) {
+            // === Clonagem do modelo 3D ===
+            $publicModelosPath = public_path('modelos3d');
 
-        if (str_contains($activity->glb, '/')) {
-            // Caso seja glTF (pasta + arquivo)
-            list($origFolder, $origFile) = explode('/', $activity->glb, 2);
-            $sourceDir = $publicModelosPath . '/' . $origFolder;
-            $destDir = $publicModelosPath . '/' . $clonedActivity->id;
+            if (str_contains($activity->glb, '/')) {
+                // Caso seja glTF (pasta + arquivo)
+                list($origFolder, $origFile) = explode('/', $activity->glb, 2);
+                $sourceDir = $publicModelosPath . '/' . $origFolder;
+                $destDir = $publicModelosPath . '/' . $clonedActivity->id;
 
-            if (File::exists($sourceDir)) {
-                File::copyDirectory($sourceDir, $destDir);
-                $clonedActivity->glb = $clonedActivity->id . '/' . $origFile;
-            }
-        } else {
-            // Caso seja GLB (arquivo único)
-            $extensaoModelo = pathinfo($activity->glb, PATHINFO_EXTENSION);
-            $novoNomeModelo = $clonedActivity->id . '.' . $extensaoModelo;
+                if (File::exists($sourceDir)) {
+                    File::copyDirectory($sourceDir, $destDir);
+                    $clonedActivity->glb = $clonedActivity->id . '/' . $origFile;
+                }
+            } else {
+                // Caso seja GLB (arquivo único)
+                $extensaoModelo = pathinfo($activity->glb, PATHINFO_EXTENSION);
+                $novoNomeModelo = $clonedActivity->id . '.' . $extensaoModelo;
 
-            $caminhoModeloAntigo = $publicModelosPath . '/' . $activity->glb;
-            $caminhoModeloNovo = $publicModelosPath . '/' . $novoNomeModelo;
+                $caminhoModeloAntigo = $publicModelosPath . '/' . $activity->glb;
+                $caminhoModeloNovo = $publicModelosPath . '/' . $novoNomeModelo;
 
-            if (File::exists($caminhoModeloAntigo)) {
-                File::copy($caminhoModeloAntigo, $caminhoModeloNovo);
-                $clonedActivity->glb = $novoNomeModelo;
+                if (File::exists($caminhoModeloAntigo)) {
+                    File::copy($caminhoModeloAntigo, $caminhoModeloNovo);
+                    $clonedActivity->glb = $novoNomeModelo;
+                }
             }
         }
 

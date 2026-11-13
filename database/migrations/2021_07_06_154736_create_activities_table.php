@@ -16,6 +16,7 @@ class CreateActivitiesTable extends Migration
         Schema::create('activities', function (Blueprint $table) {
             $table->id();
             $table->string('name', 100)->nullable();
+            $table->string('tipo',100)->nullable();
             $table->unsignedBigInteger('content_id')->nullable();
             $table->foreign('content_id')->references('id')->on('contents')->onDelete('cascade');
             $table->string('glb')->nullable();

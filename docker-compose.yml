@@ -9,7 +9,7 @@ services:
       dockerfile: Dockerfile
     env_file:
     - .env
-    - .env.secrets  
+    - ..env.secrets
     image: educaar
     container_name: educaar-app
     depends_on:
@@ -27,9 +27,9 @@ services:
     container_name: educaar-db
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: ${DB_DATABASE}
-      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
-      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: educaar_4
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_PASSWORD: root
       MYSQL_TCP_PORT: ${DB_PORT}
       SERVICE_TAGS: dev
       SERVICE_NAME: mysql
@@ -39,7 +39,7 @@ services:
       - "3307:3307"
     networks:
       - educaar
-  
+
   phpmyadmin:
     image: phpmyadmin/phpmyadmin
     container_name: pma

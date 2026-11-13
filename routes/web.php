@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Modelo3DController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
@@ -67,7 +68,7 @@ Route::middleware(['auth'])->group(function () {
 
     //users
     Route::resource('user', App\Http\Controllers\UserController::class);
-    Route::get('/indexAluno', [App\Http\Controllers\UserController::class, 'indexAluno'])->name('user.indexAluno');  
+    Route::get('/indexAluno', [App\Http\Controllers\UserController::class, 'indexAluno'])->name('user.indexAluno');
     Route::get('/indexProf', [App\Http\Controllers\UserController::class, 'indexProf'])->name('user.indexProf');
     Route::get('/indexDev', [App\Http\Controllers\UserController::class, 'indexDev'])->name('user.indexDev');
     Route::get('/createStudent', [App\Http\Controllers\UserController::class, 'createStudent'])->name('user.createStudent');
@@ -93,7 +94,7 @@ Route::middleware(['auth'])->group(function () {
     //turmas modelos
     Route::resource('turmasmodelos', App\Http\Controllers\TurmasModelosController::class);
 
-    //turmas 
+    //turmas
     Route::resource('turmas', App\Http\Controllers\TurmaController::class);
     Route::get('/turmasAlunosIndex', [App\Http\Controllers\TurmaController::class, 'turmasAlunosIndex'])->name('turmas.turmasAlunosIndex');
     Route::post('/desmatricular', [App\Http\Controllers\TurmaController::class, 'desmatricular'])->name('turmas.desmatricular');
@@ -121,11 +122,13 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/storeAlunoDisciplina', [App\Http\Controllers\DisciplinaController::class, 'storeAlunoDisciplina'])->name('disciplina.storeAlunoDisciplina');
 
     //question
+    //Route::patch('/questions/fetchUpdate', [App\Http\Controllers\QuestionController::class, 'fetchUpdate'])->name('questions.fetchUpdate');
     Route::resource('/questions', App\Http\Controllers\QuestionController::class);
     Route::get('results', [App\Http\Controllers\QuestionController::class, 'results'])->name('activity.results');
     Route::get('/listStudents/{type}', [App\Http\Controllers\QuestionController::class, 'resultsListStudents'])->name('activity.listStudents');
     Route::delete('/answers/{id}', [App\Http\Controllers\QuestionController::class, 'destroyAnswers'])->name('answers.destroy');
     Route::post('/answers/{id}', [App\Http\Controllers\QuestionController::class, 'updateAndDestroyAnswers'])->name('answers.updateAndDestroy');
+
 
 
     // Route::get('/question/index', [App\Http\Controllers\QuestionController::class, 'index'])->name('question.index');
@@ -137,6 +140,12 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/activity/clone/{id}', [App\Http\Controllers\ActivityController::class, 'clone'])->name('activity.clone');
     Route::get('/activity/edit/{id}', [App\Http\Controllers\ActivityController::class, 'edit'])->name('pages.activity.edit');
 
+    //mapa
+    Route::get('/activity/map/{id}', [App\Http\Controllers\MapaController::class, 'index']);
+
+    //modelo3D
+    Route::get('/modelo3d/{id}', [Modelo3dController::class, 'index']);
+    Route::post('/modelo3d/store', [Modelo3dController::class, 'store'])->name('modelo3d.store');
 
     //rota de API para pegar as texturas a passar pro main-mind-ar
     Route::get('/api/textures', function() {

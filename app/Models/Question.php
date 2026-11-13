@@ -16,7 +16,11 @@ class Question extends Model
         'C',
         'D',
         'answer',
-        'activity_id'
+        'activity_id',
+        'modelo_3d_id',
+        'lat',
+        'lon',
+        'order_position'
     ];
 
     public function activity()
