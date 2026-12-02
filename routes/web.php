@@ -196,6 +196,7 @@ Route::middleware(['auth'])->group(function () {
     //students
     Route::get('/conteudos', [App\Http\Controllers\StudentController::class, 'indexContentStudent'])->name('student.conteudos');
     Route::get('/students/activity', [App\Http\Controllers\StudentController::class, 'showActivity'])->name('student.showActivity');
+    Route::get('/students/locar/{activity}', [App\Http\Controllers\StudentController::class, 'showLocar'])->name('student.showLocar');
     Route::get('/students/store', [App\Http\Controllers\StudentController::class, 'store'])->name('student.store');
     Route::get('/students/questoes', [App\Http\Controllers\StudentController::class, 'questoes'])->name('student.questoes');
     Route::post('/students/atualizar-progresso', [App\Http\Controllers\StudentController::class, 'atualizarProgressoConteudoOrdenado'])->name('student.atualizarProgressoConteudoOrdenado');

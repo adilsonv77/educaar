@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\DAO\ActivityDAO;
 use App\DAO\ButtonDAO;
+use App\Models\Activity;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\AnoLetivo;
@@ -159,6 +160,9 @@ class StudentController extends Controller
         $panels = [];
         $buttons = [];
 
+        $temMapa = false;
+        $temAR = false;
+
         foreach ($activities as $activity) {
             // verificar quais atividades já foram respondidas
             if ($dataCorte == null) {
@@ -198,6 +202,15 @@ class StudentController extends Controller
                     }
                 }
             }
+
+            //Checa se ao menos uma das atividades é do tipo mapa
+            if ($activity->tipo === "Mapa") {
+                $temMapa = true;
+            }
+
+            if ($activity->tipo === "Modelo3D") {
+                $temAR = true;
+            }
         }
 
         // guarda content_id na sessão
@@ -221,12 +234,18 @@ class StudentController extends Controller
 
         $disciplina = session()->get("disciplina");
         $rota = route("student.conteudos") . "?id=" . $disciplina;
-        if ($activity->tipo !== 'mapa') {
+
+        if (!$temMapa) {
             return view('student.ar', compact('activities', 'rota', 'murais', 'panels', 'buttons', 'content', 'progress', 'turmaAluno', 'isJogo'));
         }
         else {
-            return view('student.locar', compact('activity'));
+            return view('student.activitiesList', compact('temMapa','temAR','activities', 'rota', 'murais', 'panels', 'buttons', 'content', 'progress', 'turmaAluno', 'isJogo'));
         }
+    }
+
+    public function showLocar(Activity $activity) {
+        $questions = DB::table("questions")->where("activity_id", $activity->id)->get();
+        return view('student.locar', compact('activity','questions'));
     }
 
     public function atualizarProgressoConteudoOrdenado(Request $request){

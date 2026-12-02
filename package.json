@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "locar": "^0.2.12",
     "ol": "^10.11.0",
     "pusher-js": "^8.5.0",
     "three": "^0.186.1",

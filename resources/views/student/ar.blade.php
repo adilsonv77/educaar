@@ -26,9 +26,9 @@
     height: 80vh;
     width: 120vh;
     position: relative;
-    overflow: hidden; 
+    overflow: hidden;
 }
-    
+
 /* =============================
    MINI PAINEIS
    ============================= */
@@ -195,7 +195,7 @@
     justify-content: center;
     align-items: center;
     cursor: pointer;
-    padding: 0; 
+    padding: 0;
     margin-bottom: 0;
     height: 100%;
     text-align: center;
@@ -262,16 +262,16 @@
 
             usar_class=
             @if($item->bloquearPorData == 1)
-                "#000000" 
-                @else 
+                "#000000"
+                @else
                     @if($item->respondido == 1)
-                    "#efbecc" 
-                    @else 
-                    "#" 
-                @endif 
+                    "#efbecc"
+                    @else
+                    "#"
+                @endif
             @endif
-            
-            @if(!empty($item->mural_id)) 
+
+            @if(!empty($item->mural_id))
                 mural_id="{{$item->mural_id}}"
             @else
                 mural_id="0"
@@ -294,7 +294,7 @@
 
 </div>
 <div id="my-ar-container">
-    
+
 </div>
 
 <livewire:questionario-aluno-form :isJogo="$isJogo"/>
@@ -302,17 +302,17 @@
 
 @endsection
 
-@section('script')	
+@section('script')
 
 <script type="importmap">
     {
       "imports": {
-        "three": "https://unpkg.com/three@0.160.0/build/three.module.js", 
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
         "three/examples/jsm/": "https://unpkg.com/three@0.160.0/examples/jsm/",
         "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
         "mindar-image-three":"https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"      }
     }
-    </script>
+</script>
 
 <script>
     window.__proximaAtividadeLiberada = {{ $progress->next_position ?? 1 }};
