@@ -224,10 +224,12 @@ Route::middleware(['auth'])->group(function () {
 
     //Ranking
     Route::get('/ranking', [RankingController::class, 'create']) -> name('ranking.create');
+	
+	//backup
+    Route::get('/create-zip', [BackupController::class, 'createZip'])->name('create.zip');
 });
 
-//backup
-Route::get('/create-zip', [BackupController::class, 'createZip'])->name('create.zip');
+
 // Route::get('/show-zip', [BackupController::class, 'showZip'])->name('show.zip');
 // Route::get('/download-zip', [BackupController::class, 'downloadZip'])->name('download.zip');
 // Route::get('/database-backup', [BackupController::class, 'databaseBackup'])->name('database.backup');
